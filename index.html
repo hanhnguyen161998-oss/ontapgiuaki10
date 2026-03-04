@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Thử Thách Vượt Trạm - Toán 10</title>
+    
+    <script>
+    window.MathJax = {
+      tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+      svg: { fontCache: 'global' }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #1e272e; color: #333; line-height: 1.6; margin: 0; padding: 20px; }
+        .container { max-width: 850px; margin: 0 auto; background: white; padding: 30px; border-radius: 15px; box-shadow: 0 10px 30px rgba(0,0,0,0.5); position: relative; }
+        
+        h1 { text-align: center; color: #2c3e50; text-transform: uppercase; font-weight: 900; }
+        .subtitle { text-align: center; color: #7f8c8d; font-size: 1.1em; margin-bottom: 20px; }
+        
+        /* ĐỒNG HỒ ĐẾM NGƯỢC */
+        .timer-bar {
+            position: sticky; top: 10px; z-index: 100; background: #e74c3c; color: white; padding: 10px 25px; 
+            border-radius: 30px; text-align: center; font-size: 1.5em; font-weight: bold; width: fit-content; 
+            margin: 0 auto 20px auto; box-shadow: 0 4px 10px rgba(231,76,60,0.4);
+        }
+        .timer-warning { background: #c0392b; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+
+        /* HEADER TRẠM */
+        .station-header { background: #34495e; color: white; padding: 15px; border-radius: 8px; margin-bottom: 20px; text-align: center; font-size: 1.3em; font-weight: bold; text-transform: uppercase; letter-spacing: 2px; }
+        .station-1 { border-left: 8px solid #3498db; }
+        .station-2 { border-left: 8px solid #2ecc71; }
+
+        /* CÂU HỎI */
+        .question-card { background: #f8f9fa; border: 1px solid #dcdde1; border-radius: 8px; padding: 20px; margin-bottom: 20px; }
+        .question-title { font-weight: bold; color: #e67e22; margin-bottom: 10px; font-size: 1.1em; }
+        .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+        
+        .option-label { display: flex; align-items: center; padding: 12px; background: white; border: 2px solid #ecf0f1; border-radius: 8px; cursor: pointer; transition: 0.2s; }
+        .option-label:hover { border-color: #bdc3c7; background: #f1f2f6; }
+        .option-label input[type="radio"] { margin-right: 10px; transform: scale(1.2); cursor: pointer; }
+        
+        .correct { background-color: #d4edda !important; border-color: #28a745 !important; color: #155724; font-weight: bold; }
+        .wrong { background-color: #f8d7da !important; border-color: #dc3545 !important; color: #721c24; }
+
+        /* NÚT BẤM */
+        .btn-action { width: 100%; padding: 15px; border: none; border-radius: 8px; font-size: 1.2em; font-weight: bold; cursor: pointer; transition: 0.3s; color: white; margin-top: 10px; text-transform: uppercase; }
+        .btn-start { background: #e67e22; } .btn-start:hover { background: #d35400; }
+        .btn-s1 { background: #3498db; } .btn-s1:hover { background: #2980b9; }
+        .btn-s2 { background: #2ecc71; } .btn-s2:hover { background: #27ae60; }
+        
+        .hidden { display: none !important; }
+
+        /* KẾT QUẢ */
+        .result-box { text-align: center; background: #ecf0f1; padding: 30px; border-radius: 12px; margin-top: 20px; }
+        .score-big { font-size: 3em; color: #8e44ad; font-weight: 900; margin: 10px 0; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="intro-screen">
+        <h1>🚀 CHIẾN DỊCH VƯỢT TRẠM 🚀</h1>
+        <p class="subtitle">Ôn tập Giữa Kì 2 - Toán 10</p>
+        <div style="background: #ecf0f1; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+            <h3>📋 THỂ LỆ CHIẾN DỊCH:</h3>
+            <ul>
+                <li><b>Thời gian:</b> 30 Phút (Hệ thống tự động thu bài khi đếm ngược về 0).</li>
+                <li><b>Trạm 1 - Đại số:</b> Bất phương trình bậc 2 & Phương trình chứa căn.</li>
+                <li><b>Trạm 2 - Hình học:</b> Tọa độ Vectơ trong mặt phẳng.</li>
+                <li><b>Điều kiện:</b> Em phải chốt đáp án Trạm 1 mới được cấp quyền mở cửa Trạm 2!</li>
+            </ul>
+        </div>
+        <input type="text" id="student-name" placeholder="Nhập mật danh (Họ và tên)..." style="width: 100%; padding: 15px; font-size: 1.1em; border-radius: 8px; border: 1px solid #ccc; box-sizing: border-box; margin-bottom: 20px;">
+        <button class="btn-action btn-start" onclick="startGame()">BẮT ĐẦU VƯỢT TRẠM</button>
+    </div>
+
+    <div id="game-screen" class="hidden">
+        <div id="timer" class="timer-bar">⏱ 30:00</div>
+
+        <div id="station-1" class="station-1">
+            <div class="station-header" style="background: #3498db;">TRẠM 1: ĐẠI SỐ (4 Câu)</div>
+            <div id="q-container-1"></div>
+            <button id="btn-submit-1" class="btn-action btn-s1" onclick="submitStation1()">🔐 CHỐT ĐÁP ÁN TRẠM 1</button>
+        </div>
+
+        <div id="intermission" class="hidden result-box" style="background: #eafaf1; border: 2px solid #2ecc71;">
+            <h2 style="color: #27ae60;">🎉 ĐÃ PHÁ KHÓA TRẠM 1!</h2>
+            <p>Em đã hoàn thành xuất sắc nhiệm vụ Đại số.</p>
+            <button class="btn-action btn-s2" onclick="enterStation2()">Tiến vào TRẠM 2: HÌNH HỌC ➡</button>
+        </div>
+
+        <div id="station-2" class="station-2 hidden">
+            <div class="station-header" style="background: #2ecc71;">TRẠM 2: HÌNH HỌC (4 Câu)</div>
+            <div id="q-container-2"></div>
+            <button id="btn-submit-2" class="btn-action btn-s2" onclick="submitStation2()">🚩 HOÀN THÀNH CHIẾN DỊCH</button>
+        </div>
+    </div>
+
+    <div id="result-screen" class="hidden result-box">
+        <h1 id="result-title">🏆 TỔNG KẾT CHIẾN DỊCH 🏆</h1>
+        <p>Chiến binh: <b id="display-name" style="font-size: 1.2em; color: #e67e22;"></b></p>
+        <div class="score-big" id="final-score"></div>
+        <p id="time-taken" style="color: #7f8c8d; font-weight: bold;"></p>
+        <p><i>Em có thể cuộn lên trên để xem chi tiết các câu làm đúng (Xanh) và sai (Đỏ).</i></p>
+        <button class="btn-action btn-start" onclick="location.reload()">Chơi lại từ đầu</button>
+    </div>
+</div>
+
+<script>
+    // --- DỮ LIỆU CÂU HỎI TRẠM 1 (ĐẠI SỐ) ---
+    const questionsS1 = [
+        {
+            q: "Tập nghiệm $S$ của bất phương trình $x^2 - 5x + 6 \\le 0$ là:",
+            opts: ["$S = (2; 3)$", "$S = [2; 3]$", "$S = (-\\infty; 2] \\cup [3; +\\infty)$", "$S = \\mathbb{R}$"],
+            ans: 1
+        },
+        {
+            q: "Cho tam thức bậc hai $f(x) = -x^2 + 4x - 5$. Khẳng định nào sau đây đúng?",
+            opts: ["$f(x) > 0, \\forall x \\in \\mathbb{R}$", "$f(x) \\ge 0, \\forall x \\in \\mathbb{R}$", "$f(x) < 0, \\forall x \\in \\mathbb{R}$", "$f(x)$ đổi dấu trên $\\mathbb{R}$"],
+            ans: 2
+        },
+        {
+            q: "Tập nghiệm của phương trình $\\sqrt{x^2 - 3x + 2} = \\sqrt{x - 1}$ là:",
+            opts: ["$S = \\{1; 3\\}$", "$S = \\{3\\}$", "$S = \\{1\\}$", "$S = \\emptyset$"],
+            ans: 0
+        },
+        {
+            q: "Nghiệm của phương trình $\\sqrt{2x^2 + 3x - 2} = x + 2$ là:",
+            opts: ["$x = 3$", "$x = -2$", "$x = 3$ và $x = -2$", "Vô nghiệm"],
+            ans: 2
+        }
+    ];
+
+    // --- DỮ LIỆU CÂU HỎI TRẠM 2 (HÌNH HỌC) ---
+    const questionsS2 = [
+        {
+            q: "Trong mặt phẳng tọa độ $Oxy$, cho hai điểm $A(1; 2)$ và $B(-3; 4)$. Tọa độ của vectơ $\\overrightarrow{AB}$ là:",
+            opts: ["$(-4; 2)$", "$(4; -2)$", "$(-2; 6)$", "$(-1; 3)$"],
+            ans: 0
+        },
+        {
+            q: "Cho hai vectơ $\\vec{a} = (1; 2)$ và $\\vec{b} = (-3; 1)$. Tọa độ của vectơ $\\vec{u} = 2\\vec{a} - \\vec{b}$ là:",
+            opts: ["$\\vec{u} = (5; 3)$", "$\\vec{u} = (-1; 3)$", "$\\vec{u} = (5; 1)$", "$\\vec{u} = (-5; -3)$"],
+            ans: 0
+        },
+        {
+            q: "Điểm $M(x; y)$ thỏa mãn $\\overrightarrow{OM} = 2\\vec{i} - 3\\vec{j}$. Tọa độ của điểm $M$ là:",
+            opts: ["$(2; 3)$", "$(-2; 3)$", "$(2; -3)$", "$(-3; 2)$"],
+            ans: 2
+        },
+        {
+            q: "Cho hai vectơ $\\vec{a} = (2; -1)$ và $\\vec{b} = (m; 4)$. Tìm $m$ để hai vectơ vuông góc với nhau ($\\vec{a} \\perp \\vec{b}$).",
+            opts: ["$m = 2$", "$m = -2$", "$m = 8$", "$m = -8$"],
+            ans: 0
+        }
+    ];
+
+    let timerInterval;
+    let timeLeft = 30 * 60; // 30 phút
+    let score = 0;
+    const labels = ['A', 'B', 'C', 'D'];
+
+    function renderMathSafely() {
+        if (typeof MathJax !== 'undefined' && MathJax.typesetPromise) {
+            MathJax.typesetPromise().catch(err => console.log(err));
+        }
+    }
+
+    function renderQuestions(qArray, containerId, prefix) {
+        let html = '';
+        qArray.forEach((item, index) => {
+            html += `<div class="question-card" id="card-${prefix}-${index}">
+                        <div class="question-title">Câu ${index + 1}:</div>
+                        <div class="question-content">${item.q}</div>
+                        <div class="options-grid">`;
+            item.opts.forEach((opt, optIndex) => {
+                html += `<label class="option-label" id="label-${prefix}-${index}-${optIndex}">
+                            <input type="radio" name="q-${prefix}-${index}" value="${optIndex}">
+                            <span><b>${labels[optIndex]}.</b> ${opt}</span>
+                         </label>`;
+            });
+            html += `</div></div>`;
+        });
+        document.getElementById(containerId).innerHTML = html;
+    }
+
+    function startGame() {
+        const name = document.getElementById('student-name').value.trim();
+        if(!name) { alert("Chiến binh vui lòng nhập Mật danh (Tên) trước khi xuất phát!"); return; }
+        document.getElementById('display-name').innerText = name;
+        
+        document.getElementById('intro-screen').classList.add('hidden');
+        document.getElementById('game-screen').classList.remove('hidden');
+        
+        renderQuestions(questionsS1, 'q-container-1', 's1');
+        renderQuestions(questionsS2, 'q-container-2', 's2');
+        renderMathSafely();
+        
+        // Bắt đầu đếm ngược
+        const timerEl = document.getElementById('timer');
+        timerInterval = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft / 60);
+            let s = timeLeft % 60;
+            timerEl.innerText = `⏱ ${m < 10 ? '0'+m : m}:${s < 10 ? '0'+s : s}`;
+
+            if (timeLeft <= 60) timerEl.classList.add('timer-warning');
+            if (timeLeft <= 0) {
+                clearInterval(timerInterval);
+                timerEl.innerText = "HẾT GIỜ!";
+                timerEl.style.background = "#7f8c8d";
+                timerEl.classList.remove('timer-warning');
+                forceSubmitAll(); // Hết giờ tự động nộp tất cả
+            }
+        }, 1000);
+    }
+
+    function checkAnswers(qArray, prefix) {
+        let localScore = 0;
+        qArray.forEach((item, index) => {
+            const selected = document.querySelector(`input[name="q-${prefix}-${index}"]:checked`);
+            const ans = item.ans;
+            
+            if (selected) {
+                const val = parseInt(selected.value);
+                if (val === ans) {
+                    localScore++;
+                    document.getElementById(`label-${prefix}-${index}-${val}`).classList.add('correct');
+                } else {
+                    document.getElementById(`label-${prefix}-${index}-${val}`).classList.add('wrong');
+                    document.getElementById(`label-${prefix}-${index}-${ans}`).classList.add('correct');
+                }
+            } else {
+                document.getElementById(`label-${prefix}-${index}-${ans}`).classList.add('correct');
+            }
+            // Khóa đáp án
+            document.querySelectorAll(`input[name="q-${prefix}-${index}"]`).forEach(r => r.disabled = true);
+        });
+        return localScore;
+    }
+
+    function submitStation1() {
+        if(!confirm("Em có chắc chắn chốt đáp án Trạm 1 không? Sau khi chốt sẽ không thể sửa lại!")) return;
+        
+        score += checkAnswers(questionsS1, 's1');
+        document.getElementById('btn-submit-1').classList.add('hidden');
+        document.getElementById('intermission').classList.remove('hidden');
+        
+        // Cuộn xuống thông báo
+        document.getElementById('intermission').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function enterStation2() {
+        document.getElementById('intermission').classList.add('hidden');
+        document.getElementById('station-2').classList.remove('hidden');
+        document.getElementById('station-2').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function submitStation2() {
+        if(!confirm("Em đã sẵn sàng hoàn thành toàn bộ chiến dịch?")) return;
+        
+        score += checkAnswers(questionsS2, 's2');
+        document.getElementById('btn-submit-2').classList.add('hidden');
+        endGame(false);
+    }
+
+    function forceSubmitAll() {
+        // Tự động chấm điểm cả 2 trạm nếu chưa chốt
+        if(!document.getElementById('btn-submit-1').classList.contains('hidden')) {
+            score += checkAnswers(questionsS1, 's1');
+            document.getElementById('btn-submit-1').classList.add('hidden');
+        }
+        if(!document.getElementById('btn-submit-2').classList.contains('hidden')) {
+            score += checkAnswers(questionsS2, 's2');
+            document.getElementById('btn-submit-2').classList.add('hidden');
+        }
+        document.getElementById('station-2').classList.remove('hidden');
+        document.getElementById('intermission').classList.add('hidden');
+        endGame(true);
+    }
+
+    function endGame(isTimeout) {
+        clearInterval(timerInterval);
+        document.getElementById('timer').style.background = "#7f8c8d";
+        
+        const totalQ = questionsS1.length + questionsS2.length;
+        document.getElementById('final-score').innerText = `${score} / ${totalQ}`;
+        
+        const timeUsed = 30 * 60 - timeLeft;
+        const m = Math.floor(timeUsed / 60);
+        const s = timeUsed % 60;
+        document.getElementById('time-taken').innerText = `⏱ Thời gian hoàn thành: ${m} phút ${s} giây`;
+
+        if(isTimeout) {
+            document.getElementById('result-title').innerText = "⏳ ĐÃ HẾT THỜI GIAN!";
+            document.getElementById('result-title').style.color = "#c0392b";
+        }
+
+        const resScreen = document.getElementById('result-screen');
+        resScreen.classList.remove('hidden');
+        resScreen.scrollIntoView({ behavior: 'smooth' });
+    }
+</script>
+
+</body>
+</html>
